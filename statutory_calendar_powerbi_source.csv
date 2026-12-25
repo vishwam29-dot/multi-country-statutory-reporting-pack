@@ -1,0 +1,13 @@
+Entity_ID,Entity_Name,Country,GAAP_Basis,FY_End,Filing_Deadline,Preparer,Reviewer,Status,Notes_and_Blockers
+ENT-UK1,Apex UK Trading Ltd,United Kingdom,FRS 102,2026-03-31,2026-12-31,Vishwa M.,Priya K.,Filed,Accounts submitted to Companies House on Dec 18; confirmation PDF saved.
+ENT-UK2,Apex UK Services LLP,United Kingdom,FRS 102,2026-03-31,2026-12-31,Vishwa M.,Priya K.,Client Sign-Off,Final PDF sent to UK directors on Dec 22. Waiting on signature page.
+ENT-UK3,Apex London Holdings Ltd,United Kingdom,IFRS,2026-03-31,2026-12-31,Ananya R.,Karthik S.,Manager Review,Checking intercompany loan elimination tie-out with India entity.
+ENT-IE1,Apex Ireland Ops Ltd,Ireland,FRS 102,2026-03-31,2026-11-28,Vishwa M.,Priya K.,Filed,Filed with CRO ahead of ARD deadline; audit exemption noted.
+ENT-IE2,Apex Dublin Tech DAC,Ireland,FRS 102,2026-03-31,2026-12-15,Rahul N.,Karthik S.,Overdue,Holding for updated R&D tax credit schedule from local Irish tax advisor.
+ENT-IE3,Apex Shannon Logistics,Ireland,IFRS,2026-03-31,2027-01-25,Vishwa M.,Priya K.,In Preparation,IFRS 16 lease maturity schedule reconciled; Note 3 draft in progress.
+ENT-IN1,Apex India Pvt Ltd,India,Ind AS,2026-03-31,2026-10-30,Vishwa M.,Meena V.,Filed,AOC-4 filed with MCA after AGM approval; signed financials archived.
+ENT-IN2,Apex Chennai Shared Svcs,India,Ind AS,2026-03-31,2026-11-30,Ananya R.,Meena V.,Filed,Board report and Schedule III notes signed off; filed on time.
+ENT-IN3,Apex Bengaluru R&D LLP,India,AS (IGAAP),2026-03-31,2026-12-30,Rahul N.,Meena V.,Manager Review,Deferred tax calculation updated for depreciation timing diff.
+ENT-IN4,Apex Coimbatore Mfg Pvt,India,AS (IGAAP),2026-03-31,2027-01-15,Vishwa M.,Meena V.,In Preparation,Waiting on final fixed asset register sign-off from plant controller.
+ENT-UK4,Apex Manchester Retail,United Kingdom,FRS 102,2026-06-30,2027-03-31,Ananya R.,Priya K.,In Preparation,Trial balance imported; bank confirmations pending for two accounts.
+ENT-IE4,Apex Cork Ventures Ltd,Ireland,FRS 102,2026-06-30,2027-03-28,Rahul N.,Karthik S.,Not Started,"Kick-off call scheduled for Jan 8, 2027 with local finance team."

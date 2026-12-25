@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Multi-Country Statutory Reporting Dashboard — FY 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+  :root { --dark: #1F2937; --teal: #0F4C5C; --bg: #F3F4F6; --card: #FFFFFF; --border: #E2E8F0; --text: #1F2937; --muted: #64748B; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); }
+  header { background: var(--dark); color: #fff; padding: 18px 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  header h1 { margin: 0; font-size: 19px; letter-spacing: 0.2px; }
+  header p { margin: 3px 0 0; font-size: 12.5px; color: #CBD5E1; }
+  .container { max-width: 1280px; margin: 20px auto; padding: 0 20px 40px; }
+  .filters { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; background: var(--card); padding: 12px 16px; border-radius: 10px; border: 1px solid var(--border); align-items: center; }
+  .filters label { font-size: 12px; font-weight: 600; color: var(--muted); margin-right: 4px; }
+  .filters select, .filters button { padding: 6px 10px; border-radius: 6px; border: 1px solid #CBD5E1; font-size: 13px; background: #fff; cursor: pointer; }
+  .filters button { background: var(--teal); color: #fff; border: none; margin-left: auto; }
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; text-align: center; }
+  .kpi .lbl { font-size: 11px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; }
+  .kpi .val { font-size: 26px; font-weight: 700; margin-top: 6px; color: var(--dark); }
+  .kpi.green .val { color: #137333; } .kpi.amber .val { color: #B06000; } .kpi.red .val { color: #C5221F; }
+  .charts { display: grid; grid-template-columns: 1fr 1.4fr; gap: 16px; margin-bottom: 18px; }
+  @media (max-width: 850px) { .charts { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .card h3 { margin: 0 0 12px; font-size: 14px; color: var(--dark); }
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th { background: var(--teal); color: #fff; text-align: left; padding: 9px 10px; font-weight: 600; }
+  td { padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  tr:nth-child(even) td { background: #F9FAFB; }
+  .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .b-Filed { background: #E6F4EA; color: #137333; }
+  .b-Overdue { background: #FCE8E6; color: #C5221F; }
+  .b-Client { background: #FEF7E0; color: #B06000; }
+  .b-Manager { background: #DBEAFE; color: #1D4ED8; }
+  .b-In { background: #F1F5F9; color: #334155; }
+  .b-Not { background: #F8FAFC; color: #64748B; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Multi-Country Statutory Reporting Dashboard — FY 2026</h1>
+    <p>Apex Global Holdings Ltd. (UK, Ireland &amp; India) &bull; Interactive Slicer View (Open on Mac / Browser)</p>
+  </div>
+  <div style="font-size:12px; color:#CBD5E1;">Prepared by Vishwa Muthuraman</div>
+</header>
+<div class="container">
+  <div class="filters">
+    <div><label for="fCountry">Country:</label><select id="fCountry"><option value="All">All Countries</option><option>United Kingdom</option><option>Ireland</option><option>India</option></select></div>
+    <div><label for="fPrep">Preparer:</label><select id="fPrep"><option value="All">All Preparers</option><option>Vishwa M.</option><option>Ananya R.</option><option>Rahul N.</option></select></div>
+    <div><label for="fStatus">Status:</label><select id="fStatus"><option value="All">All Statuses</option><option>Filed</option><option>Client Sign-Off</option><option>Manager Review</option><option>In Preparation</option><option>Not Started</option><option>Overdue</option></select></div>
+    <button onclick="resetFilters()">Reset Slicers</button>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><div class="lbl">Total Entities</div><div class="val" id="kTotal">0</div></div>
+    <div class="kpi green"><div class="lbl">Filed on Time</div><div class="val" id="kFiled">0</div></div>
+    <div class="kpi amber"><div class="lbl">In Review / Sign-Off</div><div class="val" id="kReview">0</div></div>
+    <div class="kpi"><div class="lbl">In Prep / Not Started</div><div class="val" id="kPrep">0</div></div>
+    <div class="kpi red"><div class="lbl">Overdue</div><div class="val" id="kOver">0</div></div>
+    <div class="kpi green"><div class="lbl">Completion Rate</div><div class="val" id="kPct">0%</div></div>
+  </div>
+  <div class="charts">
+    <div class="card"><h3>Filing Status Mix</h3><div style="height:260px;"><canvas id="donutChart"></canvas></div></div>
+    <div class="card"><h3>Progress by Country &amp; Status</h3><div style="height:260px;"><canvas id="barChart"></canvas></div></div>
+  </div>
+  <div class="card" style="overflow-x:auto;">
+    <h3>Entity Filing Calendar &amp; Blockers</h3>
+    <table>
+      <thead><tr><th>ID</th><th>Entity Name</th><th>Country</th><th>GAAP</th><th>Deadline</th><th>Preparer</th><th>Reviewer</th><th>Status</th><th>Notes &amp; Blockers</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+<script>
+const raw = [{"Entity_ID": "ENT-UK1", "Entity_Name": "Apex UK Trading Ltd", "Country": "United Kingdom", "GAAP_Basis": "FRS 102", "FY_End": "2026-03-31", "Filing_Deadline": "2026-12-31", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "Filed", "Notes_and_Blockers": "Accounts submitted to Companies House on Dec 18; confirmation PDF saved."}, {"Entity_ID": "ENT-UK2", "Entity_Name": "Apex UK Services LLP", "Country": "United Kingdom", "GAAP_Basis": "FRS 102", "FY_End": "2026-03-31", "Filing_Deadline": "2026-12-31", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "Client Sign-Off", "Notes_and_Blockers": "Final PDF sent to UK directors on Dec 22. Waiting on signature page."}, {"Entity_ID": "ENT-UK3", "Entity_Name": "Apex London Holdings Ltd", "Country": "United Kingdom", "GAAP_Basis": "IFRS", "FY_End": "2026-03-31", "Filing_Deadline": "2026-12-31", "Preparer": "Ananya R.", "Reviewer": "Karthik S.", "Status": "Manager Review", "Notes_and_Blockers": "Checking intercompany loan elimination tie-out with India entity."}, {"Entity_ID": "ENT-IE1", "Entity_Name": "Apex Ireland Ops Ltd", "Country": "Ireland", "GAAP_Basis": "FRS 102", "FY_End": "2026-03-31", "Filing_Deadline": "2026-11-28", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "Filed", "Notes_and_Blockers": "Filed with CRO ahead of ARD deadline; audit exemption noted."}, {"Entity_ID": "ENT-IE2", "Entity_Name": "Apex Dublin Tech DAC", "Country": "Ireland", "GAAP_Basis": "FRS 102", "FY_End": "2026-03-31", "Filing_Deadline": "2026-12-15", "Preparer": "Rahul N.", "Reviewer": "Karthik S.", "Status": "Overdue", "Notes_and_Blockers": "Holding for updated R&D tax credit schedule from local Irish tax advisor."}, {"Entity_ID": "ENT-IE3", "Entity_Name": "Apex Shannon Logistics", "Country": "Ireland", "GAAP_Basis": "IFRS", "FY_End": "2026-03-31", "Filing_Deadline": "2027-01-25", "Preparer": "Vishwa M.", "Reviewer": "Priya K.", "Status": "In Preparation", "Notes_and_Blockers": "IFRS 16 lease maturity schedule reconciled; Note 3 draft in progress."}, {"Entity_ID": "ENT-IN1", "Entity_Name": "Apex India Pvt Ltd", "Country": "India", "GAAP_Basis": "Ind AS", "FY_End": "2026-03-31", "Filing_Deadline": "2026-10-30", "Preparer": "Vishwa M.", "Reviewer": "Meena V.", "Status": "Filed", "Notes_and_Blockers": "AOC-4 filed with MCA after AGM approval; signed financials archived."}, {"Entity_ID": "ENT-IN2", "Entity_Name": "Apex Chennai Shared Svcs", "Country": "India", "GAAP_Basis": "Ind AS", "FY_End": "2026-03-31", "Filing_Deadline": "2026-11-30", "Preparer": "Ananya R.", "Reviewer": "Meena V.", "Status": "Filed", "Notes_and_Blockers": "Board report and Schedule III notes signed off; filed on time."}, {"Entity_ID": "ENT-IN3", "Entity_Name": "Apex Bengaluru R&D LLP", "Country": "India", "GAAP_Basis": "AS (IGAAP)", "FY_End": "2026-03-31", "Filing_Deadline": "2026-12-30", "Preparer": "Rahul N.", "Reviewer": "Meena V.", "Status": "Manager Review", "Notes_and_Blockers": "Deferred tax calculation updated for depreciation timing diff."}, {"Entity_ID": "ENT-IN4", "Entity_Name": "Apex Coimbatore Mfg Pvt", "Country": "India", "GAAP_Basis": "AS (IGAAP)", "FY_End": "2026-03-31", "Filing_Deadline": "2027-01-15", "Preparer": "Vishwa M.", "Reviewer": "Meena V.", "Status": "In Preparation", "Notes_and_Blockers": "Waiting on final fixed asset register sign-off from plant controller."}, {"Entity_ID": "ENT-UK4", "Entity_Name": "Apex Manchester Retail", "Country": "United Kingdom", "GAAP_Basis": "FRS 102", "FY_End": "2026-06-30", "Filing_Deadline": "2027-03-31", "Preparer": "Ananya R.", "Reviewer": "Priya K.", "Status": "In Preparation", "Notes_and_Blockers": "Trial balance imported; bank confirmations pending for two accounts."}, {"Entity_ID": "ENT-IE4", "Entity_Name": "Apex Cork Ventures Ltd", "Country": "Ireland", "GAAP_Basis": "FRS 102", "FY_End": "2026-06-30", "Filing_Deadline": "2027-03-28", "Preparer": "Rahul N.", "Reviewer": "Karthik S.", "Status": "Not Started", "Notes_and_Blockers": "Kick-off call scheduled for Jan 8, 2027 with local finance team."}];
+const statuses = ["Filed","Client Sign-Off","Manager Review","In Preparation","Not Started","Overdue"];
+const sColors = { "Filed":"#10B981","Client Sign-Off":"#F59E0B","Manager Review":"#3B82F6","In Preparation":"#64748B","Not Started":"#CBD5E1","Overdue":"#EF4444" };
+let dChart, bChart;
+
+function resetFilters() {
+  document.getElementById("fCountry").value = "All";
+  document.getElementById("fPrep").value = "All";
+  document.getElementById("fStatus").value = "All";
+  render();
+}
+function badgeClass(s) { return "badge b-" + s.split(" ")[0]; }
+function render() {
+  const fc = document.getElementById("fCountry").value;
+  const fp = document.getElementById("fPrep").value;
+  const fs = document.getElementById("fStatus").value;
+  const rows = raw.filter(r => (fc==="All"||r.Country===fc) && (fp==="All"||r.Preparer===fp) && (fs==="All"||r.Status===fs));
+  const total = rows.length;
+  const filed = rows.filter(r => r.Status==="Filed").length;
+  const rev = rows.filter(r => r.Status==="Manager Review"||r.Status==="Client Sign-Off").length;
+  const prep = rows.filter(r => r.Status==="In Preparation"||r.Status==="Not Started").length;
+  const over = rows.filter(r => r.Status==="Overdue").length;
+  document.getElementById("kTotal").textContent = total;
+  document.getElementById("kFiled").textContent = filed;
+  document.getElementById("kReview").textContent = rev;
+  document.getElementById("kPrep").textContent = prep;
+  document.getElementById("kOver").textContent = over;
+  document.getElementById("kPct").textContent = total ? ((filed/total)*100).toFixed(1)+"%" : "0%";
+
+  document.getElementById("tbody").innerHTML = rows.map(r =>
+    `<tr><td><b>${r.Entity_ID}</b></td><td>${r.Entity_Name}</td><td>${r.Country}</td><td>${r.GAAP_Basis}</td><td>${r.Filing_Deadline}</td><td>${r.Preparer}</td><td>${r.Reviewer}</td><td><span class="${badgeClass(r.Status)}">${r.Status}</span></td><td>${r.Notes_and_Blockers}</td></tr>`
+  ).join("");
+
+  const sCounts = statuses.map(s => rows.filter(r => r.Status===s).length);
+  if (dChart) dChart.destroy();
+  dChart = new Chart(document.getElementById("donutChart"), {
+    type: "doughnut",
+    data: { labels: statuses, datasets: [{ data: sCounts, backgroundColor: statuses.map(s => sColors[s]), borderWidth: 2, borderColor: "#fff" }] },
+    options: { responsive: true, maintainAspectRatio: false, cutout: "62%", plugins: { legend: { position: "right" } } }
+  });
+
+  const ctries = ["United Kingdom","Ireland","India"];
+  const ds = statuses.map(s => ({ label: s, backgroundColor: sColors[s], data: ctries.map(c => rows.filter(r => r.Country===c && r.Status===s).length) }));
+  if (bChart) bChart.destroy();
+  bChart = new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: { labels: ctries, datasets: ds },
+    options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true }, y: { stacked: true, ticks: { stepSize: 1 } } }, plugins: { legend: { position: "bottom" } } }
+  });
+}
+["fCountry","fPrep","fStatus"].forEach(id => document.getElementById(id).addEventListener("change", render));
+render();
+</script>
+</body>
+</html>
